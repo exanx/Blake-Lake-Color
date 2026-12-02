@@ -8,13 +8,11 @@ import { ArchiveModal } from './components/ArchiveModal';
 import { CamcorderHUD } from './components/CamcorderHUD';
 import {
   BreakerModal,
-  DeathModal,
-  EndingModal,
   KeypadModal,
   PauseModal,
   SettingsModal,
+  SurveyCompleteModal,
 } from './components/PuzzleModals';
-import { ContentWarningModal } from './components/ContentWarningModal';
 import { TitleScreen } from './components/TitleScreen';
 import { TouchControlsOverlay } from './components/TouchControlsOverlay';
 import { GameEngine } from './game/GameEngine';
@@ -22,6 +20,7 @@ import { UiSoundKind } from './game/binauralAudio';
 import {
   DEFAULT_SETTINGS,
   DIRECTORS_PASS_STORAGE_KEY,
+  NOTES,
   normalizeDifficulty,
   normalizeTouchControls,
   SAVE_STORAGE_KEY,
@@ -34,21 +33,18 @@ const INITIAL_HUD: HudSnapshot = {
   isPlaying: false,
   isPaused: false,
   pointerLocked: false,
-  zone: 'reception',
-  zoneTitle: 'Main Reception & Isolation Ward',
+  zone: 'first_floor',
+  zoneTitle: 'St. Luke’s Hospital — First Floor (Plan 1X)',
+  areaLabel: 'Entrance · Waiting Seats',
   battery: 100,
-  sanity: 100,
-  spareCells: 2,
+  spareCells: 3,
   flashlightOn: true,
   hasHeavyTorch: false,
   heavyTorchOn: false,
-  hasCrucifix: false,
-  hasCrowbar: false,
   nightVisionOn: false,
   lowLightWarning: false,
   directorsPass: false,
   rawVisuals: false,
-  isHiding: false,
   zoomLevel: 1.0,
   stamina: 100,
   elapsedTapeSeconds: 0,
@@ -56,44 +52,29 @@ const INITIAL_HUD: HudSnapshot = {
   targetSubPrompt: null,
   objectiveWhisper: '',
   whisperText: null,
-  tension: 0.1,
-  escapeActive: false,
-  escapeTimer: 55,
-  cctvActivated: false,
-  soundOverloadActive: false,
-  soundOverloadTimer: 10,
-  soundOverloadDone: false,
-  vaultBreachAwaitingTurn: false,
-  mutantState: 'idle',
   collectedNotesCount: 0,
-  scaresEndured: 0,
   cutBanner: null,
   prologueActive: false,
   prologueCaption: null,
   chapterCard: null,
-  blackoutBanner: null,
   onboardingTip: null,
   isReloadingBattery: false,
   batteryReloadProgress: 0,
   difficulty: 'easy',
-  irUnlocked: true,
-  revolverAmmo: 3,
-  revolverMax: 6,
-  revolverReserve: 2,
-  isReloadingRevolver: false,
-  mutantStunned: false,
-  deodorantSprays: 2,
-  scentMaskTimer: 0,
-  mutantHuntUnlocked: false,
-  vaultStage: 'idle',
-  screenDubProgress: 0,
-  screenAimLocked: false,
-  vaultBossHp: 4,
-  vaultBossMaxHp: 4,
-  sewerBossHp: 3,
-  sewerBossMaxHp: 3,
-  mutantDead: false,
-  sewerMapCollected: false,
+  hasOpdKey: false,
+  hasWard1Key: false,
+  hasNursesCard: false,
+  hasWard2Key: false,
+  hasPrisonKey: false,
+  hasMedCard: false,
+  hasRelayFuse: false,
+  hasAutopsyKey: false,
+  hasMortuaryKey: false,
+  hasColdKey: false,
+  hasExitKey: false,
+  generatorOn: false,
+  servicePowerOn: false,
+  autopsyUnlocked: false,
 };
 
 function loadSavedSettings(): GameSettings {
@@ -131,13 +112,6 @@ export default function App() {
   const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
   const [modal, setModal] = useState<ActiveModal>({ type: 'none' });
   const [contextLost, setContextLost] = useState(false);
-  const [warningAccepted, setWarningAccepted] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem('blacklake_1986_warning_ack') === '1';
-    } catch {
-      return false;
-    }
-  });
   const [hasSave, setHasSave] = useState<boolean>(() =>
     Boolean(localStorage.getItem(SAVE_STORAGE_KEY))
   );
@@ -274,22 +248,8 @@ export default function App() {
       {/* Dedicated isolated WebGL canvas container */}
       <div ref={canvasMountRef} className="fixed inset-0 h-full w-full" />
 
-      {/* Full-Screen Physical & Psychological Content Warning Gate */}
-      {!warningAccepted && (
-        <ContentWarningModal
-          onAccept={() => {
-            try {
-              sessionStorage.setItem('blacklake_1986_warning_ack', '1');
-            } catch {
-              // Ignore storage restrictions
-            }
-            setWarningAccepted(true);
-          }}
-        />
-      )}
-
       {/* Title Screen */}
-      {warningAccepted && !hud.isPlaying && modal.type === 'none' && (
+      {!hud.isPlaying && modal.type === 'none' && (
         <TitleScreen
           hasSave={hasSave}
           difficulty={settings.difficulty}
@@ -314,7 +274,7 @@ export default function App() {
           onOpenArchive={() => {
             if (hud.prologueActive) return;
             engineRef.current?.setPaused(true);
-            setModal({ type: 'archive' });
+            setModal({ type: 'archive', initialTab: 'blueprint' });
           }}
           onPause={() => {
             engineRef.current?.setPaused(true);
@@ -344,9 +304,6 @@ export default function App() {
             onToggleNightVision={() => engineRef.current?.toggleNightVision()}
             onToggleZoom={() => engineRef.current?.toggleZoom()}
             onReloadBattery={() => engineRef.current?.reloadBatteryCell()}
-            onFireRevolver={() => engineRef.current?.fireRevolver()}
-            onReloadRevolver={() => engineRef.current?.reloadRevolver()}
-            onSprayDeodorant={() => engineRef.current?.sprayDeodorant()}
           />
         )}
 
@@ -357,7 +314,7 @@ export default function App() {
           canFullscreen={canFullscreen}
           onToggleFullscreen={toggleFullscreen}
           onResume={closeModalAndResume}
-          onOpenArchive={() => setModal({ type: 'archive' })}
+          onOpenArchive={() => setModal({ type: 'archive', initialTab: 'blueprint' })}
           onOpenSettings={() => setModal({ type: 'settings' })}
           onQuitToTitle={handleQuitToTitle}
         />
@@ -385,11 +342,13 @@ export default function App() {
         <ArchiveModal
           collectedNoteIds={engineRef.current.getCollectedNotes()}
           currentZone={hud.zone}
+          areaLabel={hud.areaLabel}
           initialNoteId={modal.initialNoteId}
+          initialTab={modal.initialTab}
           directorsPass={directorsPass}
-          onTeleportZone={(zone) => {
+          onWarpWing={(wingId) => {
             setModal({ type: 'none' });
-            engineRef.current?.directorWarpToZone(zone);
+            engineRef.current?.directorWarpToWing(wingId);
           }}
           onClose={closeModalAndResume}
         />
@@ -424,33 +383,15 @@ export default function App() {
         />
       )}
 
-      {modal.type === 'death' && (
-        <DeathModal
-          reason={modal.reason}
-          fromOverloadTimeout={modal.fromOverloadTimeout}
-          fromMutantKill={modal.fromMutantKill}
-          onRetry={() => {
-            if (modal.fromMutantKill) {
-              handleStartNew();
-            } else {
-              setModal({ type: 'none' });
-              engineRef.current?.retryFromDeath();
-            }
-          }}
-          onExitToTitle={handleQuitToTitle}
-        />
-      )}
-
-      {modal.type === 'ending' && (
-        <EndingModal
-          endingId={modal.endingId}
+      {modal.type === 'complete' && (
+        <SurveyCompleteModal
           notesFound={modal.notesFound}
-          tasksCompleted={modal.tasksCompleted}
+          totalNotes={NOTES.length}
           timeSeconds={modal.timeSeconds}
-          scaresEndured={modal.scaresEndured}
-          mutantDead={modal.mutantDead}
+          doorsUnlocked={modal.doorsUnlocked}
+          onKeepExploring={closeModalAndResume}
           onRestart={handleStartNew}
-          onExitToTitle={handleQuitToTitle}
+          onQuitToTitle={handleQuitToTitle}
         />
       )}
 

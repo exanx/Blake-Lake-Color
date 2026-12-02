@@ -1,21 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Activity,
   Battery,
+  Check,
   ChevronDown,
   ChevronRight,
-  Crosshair,
   Eye,
   FileText,
   Flashlight,
+  KeyRound,
   Maximize2,
   Menu,
   Minimize2,
   Pause,
-  Shield,
   Sun,
-  Wind,
-  Wrench,
 } from 'lucide-react';
 import { DIFFICULTY_CONFIG, NOTES } from '../game/storyData';
 import { HudSnapshot } from '../game/types';
@@ -74,24 +71,28 @@ export const CamcorderHUD: React.FC<CamcorderHUDProps> = ({
 
   const segments = 5;
   const filledBattery = Math.ceil((hud.battery / 100) * segments);
-  const filledSanity = Math.ceil((hud.sanity / 100) * segments);
-  const sanityStateLabel =
-    hud.sanity >= 70
-      ? 'STEADY'
-      : hud.sanity >= 45
-        ? 'SHAKEN'
-        : hud.sanity >= 25
-          ? 'FRACTURED'
-          : hud.sanity >= 12
-            ? 'HALLUCINATING'
-            : 'PANIC';
-
   const rawVisuals = hud.directorsPass && hud.rawVisuals;
   const batteryWarning = !hud.directorsPass && (hud.battery <= 25 || hud.isReloadingBattery);
 
+  const wingChecklist = [
+    { label: 'Backup Gen', done: hud.generatorOn },
+    { label: 'OPD Key', done: hud.hasOpdKey },
+    { label: 'Ward 01 Key', done: hud.hasWard1Key },
+    { label: 'Nurses Card', done: hud.hasNursesCard },
+    { label: 'Ward 02 Key', done: hud.hasWard2Key },
+    { label: 'Prison Key', done: hud.hasPrisonKey },
+    { label: 'Med Card', done: hud.hasMedCard },
+    { label: '30A Fuse', done: hud.hasRelayFuse },
+    { label: 'Main Relay', done: hud.servicePowerOn },
+    { label: 'Autopsy Pass', done: hud.autopsyUnlocked },
+    { label: 'Mortuary Key', done: hud.hasMortuaryKey },
+    { label: 'Cold Key', done: hud.hasColdKey },
+    { label: 'Exit Key', done: hud.hasExitKey },
+  ];
+
   return (
     <div className="pointer-events-none fixed inset-0 z-20 flex h-[100dvh] w-[100dvw] flex-col justify-between overflow-hidden p-2.5 sm:p-4 md:p-6 text-[#E8E6E1]">
-      {/* Sony Betamovie Optical TTL Viewfinder Brackets & Subtle Center Frame */}
+      {/* Sony Betamovie Optical TTL Viewfinder Brackets */}
       {!rawVisuals && (
         <div className="pointer-events-none fixed inset-2 sm:inset-4 md:inset-6">
           <div className="absolute left-0 top-0 h-5 w-5 sm:h-6 sm:w-6 border-l-2 border-t-2 border-[#E8E6E1]/45" />
@@ -101,7 +102,7 @@ export const CamcorderHUD: React.FC<CamcorderHUDProps> = ({
         </div>
       )}
 
-      {/* Top HUD Stack (Sony Betamovie Optical TTL Viewfinder + Urgent Top-Edge Alerts) */}
+      {/* Top HUD Stack (Sony Betamovie Optical TTL Viewfinder) */}
       <div className="flex flex-col gap-1.5">
         {rawVisuals && showTouchControls && !hud.prologueActive && (
           <div
@@ -198,8 +199,22 @@ export const CamcorderHUD: React.FC<CamcorderHUDProps> = ({
                 </div>
 
                 <div className="font-mono-osd text-[10px] sm:text-xs leading-tight text-[#D1D5DB] break-words">
-                  <span className="text-[#F59E0B]">AUG 03 1986</span> · {hud.zoneTitle} ·{' '}
-                  {DIFFICULTY_CONFIG[hud.difficulty].label.toUpperCase()}
+                  <span className="text-[#F59E0B]">
+                    {hud.zone === 'ward_01'
+                      ? 'ST. LUKE’S · WARD 01'
+                      : hud.zone === 'ward_02'
+                        ? 'ST. LUKE’S · WARD 02'
+                        : hud.zone === 'prison'
+                          ? 'ST. LUKE’S · PRISON BLOCK'
+                          : hud.zone === 'autopsy'
+                            ? 'ST. LUKE’S · AUTOPSY'
+                            : hud.zone === 'mortuary'
+                              ? 'ST. LUKE’S · MORTUARY'
+                              : hud.zone === 'basement'
+                                ? 'ST. LUKE’S · BASEMENT'
+                                : 'ST. LUKE’S · 1X'}
+                  </span>{' '}
+                  · {hud.areaLabel} · {DIFFICULTY_CONFIG[hud.difficulty].label.toUpperCase()}
                 </div>
               </div>
 
@@ -220,7 +235,7 @@ export const CamcorderHUD: React.FC<CamcorderHUDProps> = ({
                   >
                     <Menu className="h-3.5 w-3.5 shrink-0 text-[#F59E0B]" />
                     <span className="tabular-nums">
-                      Menu · Notes {hud.collectedNotesCount}/{NOTES.length}
+                      Menu · Logs {hud.collectedNotesCount}/{NOTES.length}
                     </span>
                     {!showTouchControls && <span className="hidden sm:inline text-[#9CA3AF]">[H]</span>}
                     {sideMenuOpen ? (
@@ -232,20 +247,47 @@ export const CamcorderHUD: React.FC<CamcorderHUDProps> = ({
 
                   {sideMenuOpen && (
                     <div
-                      className="absolute left-0 top-full z-30 mt-1.5 w-[248px] sm:w-[278px] max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-7.5rem)] overflow-y-auto vhs-scroll border border-[#2C3540] bg-[#090B0E]/95 p-2.5 sm:p-3 space-y-2.5 shadow-lg"
+                      className="absolute left-0 top-full z-30 mt-1.5 w-[262px] sm:w-[292px] max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-7.5rem)] overflow-y-auto vhs-scroll border border-[#2C3540] bg-[#090B0E]/95 p-2.5 sm:p-3 space-y-2.5"
                       onTouchStart={(e) => e.stopPropagation()}
                     >
-                      {/* Plain-Text Objective Readout */}
+                      {/* Objective Readout */}
                       <div className="space-y-0.5 text-left font-mono-osd">
                         <div className="text-[10px] tracking-wider text-[#F59E0B] tabular-nums">
-                          Objective · Case Notes {hud.collectedNotesCount}/{NOTES.length}
+                          Objective · Facility Logs {hud.collectedNotesCount}/{NOTES.length}
                         </div>
                         <p className="text-[11px] sm:text-xs leading-snug text-[#E8E6E1]">
-                          {hud.objectiveWhisper || 'Investigate the main sanatorium and reach the Screening Room.'}
+                          {hud.objectiveWhisper || 'Explore St. Luke’s Hospital and unlock the wings.'}
                         </p>
                       </div>
 
-                      {/* Utility Controls (Notes, Cell, Fullscreen, Pause) */}
+                      {/* Wing Access & Power Progress */}
+                      <div className="border-t border-[#1E242B] pt-2 space-y-1.5">
+                        <div className="flex items-center gap-1.5 font-mono-osd text-[10px] tracking-wider text-[#9CA3AF]">
+                          <KeyRound className="h-3 w-3 text-[#F59E0B]" />
+                          <span>WING ACCESS &amp; POWER</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-1 font-mono-osd text-[10px]">
+                          {wingChecklist.map((entry) => (
+                            <div
+                              key={entry.label}
+                              className={`flex items-center gap-1 border px-1.5 py-1 ${
+                                entry.done
+                                  ? 'border-[#10B981]/50 bg-[#10B981]/10 text-[#E8E6E1]'
+                                  : 'border-[#1E242B] bg-[#050608]/75 text-[#6B7280]'
+                              }`}
+                            >
+                              <Check
+                                className={`h-3 w-3 shrink-0 ${
+                                  entry.done ? 'text-[#10B981]' : 'text-[#2C3540]'
+                                }`}
+                              />
+                              <span className="truncate">{entry.label}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Utility Controls (Blueprint & Logs, Cell, Fullscreen, Pause) */}
                       <div className="flex flex-col gap-1.5 border-t border-[#1E242B] pt-2 font-mono-osd text-[11px] sm:text-xs">
                         <button
                           type="button"
@@ -257,7 +299,7 @@ export const CamcorderHUD: React.FC<CamcorderHUDProps> = ({
                         >
                           <span className="inline-flex items-center gap-1.5">
                             <FileText className="h-3.5 w-3.5 shrink-0 text-[#F59E0B]" />
-                            Case Notes &amp; Map
+                            Blueprint &amp; Logs
                           </span>
                           <span className="tabular-nums text-[#9CA3AF]">
                             {hud.collectedNotesCount}/{NOTES.length}
@@ -319,7 +361,7 @@ export const CamcorderHUD: React.FC<CamcorderHUDProps> = ({
               )}
             </div>
 
-            {/* Top-Right: Betamovie Rig Modes, Battery, Sanity, .38 & Deodorant */}
+            {/* Top-Right: Betamovie Optics & NiCd Battery */}
             <div className="flex shrink-0 flex-col items-end gap-1 sm:gap-1.5 font-mono-osd text-[10px] sm:text-xs">
               <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-3">
                 {hud.directorsPass && (
@@ -346,24 +388,6 @@ export const CamcorderHUD: React.FC<CamcorderHUDProps> = ({
                     >
                       <Sun className="h-3.5 w-3.5" />
                       {hud.heavyTorchOn ? 'TORCH ON' : 'TORCH OFF'}
-                    </span>
-                  </>
-                )}
-                {hud.hasCrucifix && (
-                  <>
-                    <span className="text-[#4B5563]">/</span>
-                    <span className="inline-flex items-center gap-1 text-[#F59E0B]">
-                      <Shield className="h-3.5 w-3.5" />
-                      CRUCIFIX
-                    </span>
-                  </>
-                )}
-                {hud.hasCrowbar && (
-                  <>
-                    <span className="text-[#4B5563]">/</span>
-                    <span className="inline-flex items-center gap-1 text-[#E8E6E1]">
-                      <Wrench className="h-3.5 w-3.5 text-[#F59E0B]" />
-                      CROWBAR
                     </span>
                   </>
                 )}
@@ -410,139 +434,18 @@ export const CamcorderHUD: React.FC<CamcorderHUDProps> = ({
                       : `(${hud.spareCells} cells)`}
                 </span>
               </div>
-
-              <div className="flex items-center gap-2">
-                <Activity
-                  className={`h-4 w-4 ${hud.sanity < 30 ? 'text-[#E53935]' : 'text-[#9CA3AF]'}`}
-                />
-                <div className="flex items-center gap-0.5 border border-[#2C3540] bg-[#090B0E]/75 p-0.5">
-                  {Array.from({ length: segments }).map((_, idx) => {
-                    const sanColor =
-                      hud.sanity < 30 ? 'bg-[#E53935]' : hud.sanity < 60 ? 'bg-[#F59E0B]' : 'bg-[#E8E6E1]';
-                    return (
-                      <div
-                        key={idx}
-                        className={`h-2.5 w-3 ${idx < filledSanity ? sanColor : 'bg-[#1E242B]'}`}
-                      />
-                    );
-                  })}
-                </div>
-                <span className="w-9 text-right text-white tabular-nums">{hud.sanity}%</span>
-                <span className="text-[#9CA3AF]">
-                  ({hud.directorsPass ? 'CALM' : sanityStateLabel})
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2 text-[#E8E6E1]">
-                <Crosshair className="h-3.5 w-3.5 text-[#F59E0B]" />
-                <span className="tabular-nums text-white">
-                  .38 {hud.directorsPass ? 'INF' : `${hud.revolverAmmo}/${hud.revolverMax}`}
-                </span>
-                <span className="tabular-nums text-[#9CA3AF]">
-                  {hud.directorsPass
-                    ? '(pass)'
-                    : hud.isReloadingRevolver
-                      ? '(reloading)'
-                      : `(+${hud.revolverReserve} rds)`}
-                </span>
-                {!showTouchControls && (
-                  <span className="hidden sm:inline text-[#6B7280]">[G/X]</span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2 text-[#E8E6E1]">
-                <Wind className="h-3.5 w-3.5 text-[#34D399]" />
-                <span className="tabular-nums text-white">
-                  DEOD {hud.directorsPass ? 'INF' : hud.deodorantSprays}
-                </span>
-                {hud.scentMaskTimer > 0 && (
-                  <span className="tabular-nums font-semibold text-[#10B981]">
-                    MASK {hud.scentMaskTimer.toFixed(0)}s
-                  </span>
-                )}
-                {!showTouchControls && (
-                  <span className="hidden sm:inline text-[#6B7280]">[C]</span>
-                )}
-              </div>
             </div>
           </div>
         )}
 
-        {/* Transient Climax / Escape Alerts Only (Docked Compactly at Top Edge) */}
-        <div className="pointer-events-none flex flex-col items-center gap-1.5 px-1">
-          {hud.vaultStage === 'boss_waiting_turn' ? (
-            <div className="border-2 border-[#E53935] bg-[#090B0E]/95 px-5 py-2 text-center font-mono-osd text-white">
-              <div className="text-xs sm:text-sm font-bold tracking-widest text-[#E53935]">
-                BLAST DOOR BREACHED BEHIND YOU — TURN AROUND!
-              </div>
-              <div className="mt-0.5 text-[10px] sm:text-[11px] tracking-wider text-[#D1D5DB]">
-                DRAW YOUR .38 REVOLVER [G] AND DRIVE SUBJECT #408 BACK
-              </div>
-            </div>
-          ) : hud.vaultStage === 'boss_fight' ? (
-            <div className="border-2 border-[#E53935] bg-[#090B0E]/95 px-5 py-2 text-center font-mono-osd text-white">
-              <div className="text-xs sm:text-sm font-bold tracking-widest tabular-nums text-[#E53935]">
-                SUBJECT #408 ATTACKING · FIRE .38 REVOLVER [G] · {hud.vaultBossHp}/{hud.vaultBossMaxHp}
-              </div>
-              <div className="mt-0.5 text-[10px] sm:text-[11px] tracking-wider text-[#D1D5DB]">
-                SHOOT UNTIL IT SHRIEKS &amp; FLEES TOWARD THE STORM DRAIN
-              </div>
-            </div>
-          ) : hud.vaultStage === 'jammed' || hud.vaultStage === 'recording' ? (
-            <div className="w-full max-w-md border-2 border-[#F59E0B] bg-[#090B0E]/95 px-4 py-2 text-center font-mono-osd text-white">
-              <div className="flex items-center justify-between gap-3 text-[11px] sm:text-xs font-bold tracking-widest tabular-nums">
-                <span className={hud.screenAimLocked ? 'text-[#E53935]' : 'text-[#F59E0B]'}>
-                  {hud.screenAimLocked
-                    ? 'BETAMOVIE DUBBING SCREEN'
-                    : 'CASSETTE JAMMED — AIM AT NORTH SCREEN'}
-                </span>
-                <span>{Math.round(hud.screenDubProgress * 100)}%</span>
-              </div>
-              <div className="mt-1.5 h-2 w-full border border-[#2C3540] bg-black p-[1px]">
-                <div
-                  className="h-full bg-[#E53935] transition-[width] duration-75"
-                  style={{ width: `${Math.round(hud.screenDubProgress * 100)}%` }}
-                />
-              </div>
-              <div className="mt-1 text-[10px] tracking-wider text-[#D1D5DB]">
-                {hud.screenAimLocked
-                  ? 'HOLD BETAMOVIE STEADY ON SCREEN (ZOOM [Z] DUBS FASTER)'
-                  : 'POINT LENS DIRECTLY AT THE NORTH PROJECTION WALL TO RECORD'}
-              </div>
-            </div>
-          ) : hud.zone === 'sewer' ? (
-            <div className="border-2 border-[#E53935] bg-[#090B0E]/94 px-4 py-1.5 text-center font-mono-osd text-[11px] sm:text-xs font-semibold tracking-widest text-white tabular-nums">
-              {!hud.mutantDead
-                ? `STORM SEWER AMBUSH — SHOOT SUBJECT #408 [G] (${hud.sewerBossHp}/${hud.sewerBossMaxHp} REMAINING)`
-                : 'SUBJECT #408 DEAD — CLIMB SOUTH EXIT LADDER TO ESCAPE BLACKLAKE'}
-            </div>
-          ) : hud.vaultStage === 'cleared' || hud.soundOverloadDone ? (
-            <div className="border border-[#F59E0B]/85 bg-[#090B0E]/92 px-4 py-1.5 text-center font-mono-osd text-[11px] sm:text-xs font-semibold tracking-widest text-[#F59E0B]">
-              {hud.hasCrowbar && hud.sewerMapCollected
-                ? 'CROWBAR & MAP SECURED — PRY OPEN THE EAST STORM SEWER SERVICE HATCH IN CCTV'
-                : 'SUBJECT #408 REPELLED — SEARCH SE SUB-BASEMENT WORKBENCH FOR CROWBAR & SEWER MAP'}
-            </div>
-          ) : hud.escapeActive ? (
-            <div className="border border-[#E53935] bg-[#090B0E]/92 px-4 py-1.5 font-mono-osd text-xs sm:text-sm font-semibold tracking-widest text-[#E53935] tabular-nums">
-              CIRCUIT COLLAPSE · ESCAPE NORTH · {hud.escapeTimer}S
-            </div>
-          ) : null}
-          {hud.mutantStunned && (
-            <div className="border border-[#F59E0B] bg-[#090B0E]/92 px-3.5 py-1 font-mono-osd text-[11px] font-semibold tracking-widest text-[#F59E0B]">
-              TARGET STAGGERED BY .38 ROUND — KEEP FIRING OR REPOSITION!
-            </div>
-          )}
-          {!rawVisuals && hud.blackoutBanner && (
-            <div className="border border-[#E53935]/80 bg-[#090B0E]/94 px-4 py-1.5 font-mono-osd text-[11px] sm:text-xs font-semibold tracking-widest text-[#E53935]">
-              {hud.blackoutBanner}
-            </div>
-          )}
-          {!rawVisuals && hud.cutBanner && !hud.prologueActive && (
+        {/* Transient Level / Action Banner */}
+        {!rawVisuals && hud.cutBanner && !hud.prologueActive && (
+          <div className="pointer-events-none flex justify-center px-1">
             <div className="border border-[#232A33] bg-[#090B0E]/85 px-3 py-1 font-mono-osd text-[11px] sm:text-xs tracking-widest text-[#E8E6E1]">
               {hud.cutBanner}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Center Reticle / Target Prompt / Chapter Card / Prologue */}
@@ -574,31 +477,25 @@ export const CamcorderHUD: React.FC<CamcorderHUDProps> = ({
           </div>
         ) : (
           <>
-            {!hud.isHiding && (
-              <div
-                className={`h-1.5 w-1.5 transition-transform duration-150 ${
-                  hud.targetPrompt ? 'scale-150 bg-[#F59E0B]' : 'bg-[#E8E6E1]/65'
-                }`}
-              />
-            )}
-            {(hud.targetPrompt || hud.isHiding) && (
+            <div
+              className={`h-1.5 w-1.5 transition-transform duration-150 ${
+                hud.targetPrompt ? 'scale-150 bg-[#F59E0B]' : 'bg-[#E8E6E1]/65'
+              }`}
+            />
+            {hud.targetPrompt && (
               <div className="mt-5 border border-[#2C3540] bg-[#090B0E]/90 px-4 py-2 text-center">
                 <div className="font-mono-osd text-xs font-medium text-white">
                   {showTouchControls ? '' : 'Click / E · '}
-                  {hud.isHiding ? 'Exit Steel Locker' : hud.targetPrompt}
+                  {hud.targetPrompt}
                 </div>
-                {(hud.isHiding || hud.targetSubPrompt) && (
+                {hud.targetSubPrompt && (
                   <div className="mt-0.5 text-[11px] text-[#D1D5DB]">
-                    {hud.isHiding
-                      ? hud.flashlightOn
-                        ? 'Inside Locker · Turn off Lamp to recover sanity'
-                        : 'Hidden · Sanity recovering'
-                      : hud.targetSubPrompt}
+                    {hud.targetSubPrompt}
                   </div>
                 )}
               </div>
             )}
-            {!showTouchControls && !hud.pointerLocked && !hud.isPaused && !hud.isHiding && (
+            {!showTouchControls && !hud.pointerLocked && !hud.isPaused && (
               <div className="pointer-events-auto mt-14 flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"

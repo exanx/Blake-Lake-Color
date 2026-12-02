@@ -54,14 +54,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               STBY
             </span>
             <span className="text-[#4B5563]">|</span>
-            <span className="text-[#F59E0B]">AUG 03 1986</span>
+            <span className="text-[#F59E0B]">FLOOR PLAN 1X</span>
             <span className="text-[#4B5563]">·</span>
             <span>SONY BETAMOVIE</span>
             <span className="hidden text-[#4B5563] sm:inline">|</span>
             <span className="hidden text-[#34D399] sm:inline">S-BETA · NTSC COLOR</span>
           </div>
           <div className="truncate text-[10px] sm:text-[11px] tracking-wider text-[#9CA3AF]">
-            BLACKLAKE SANATORIUM · MAIN RECEPTION DISPATCH · OFFICER MATTHEW RIVERSTON
+            ST. LUKE’S HOSPITAL · FIRST FLOOR ARCHITECTURAL WALKTHROUGH
           </div>
         </div>
 
@@ -98,24 +98,23 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
       {/* Main Responsive Two-Column Layout */}
       <div className="relative mx-auto my-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 px-1 lg:grid-cols-12 lg:gap-8">
-        {/* Left Column: Title, Premise & Primary Play CTAs */}
+        {/* Left Column: Title, Architectural Scope & Primary Play CTAs */}
         <div className="space-y-5 lg:col-span-7">
           <div className="space-y-2.5">
             <div className="font-mono-osd text-[11px] sm:text-xs tracking-[0.2em] text-[#F59E0B] uppercase">
-              Case File 86-0803 · Officer Matthew Riverston
+              Floor Plan 1X · Sony Betamovie
             </div>
             <h1
               className="font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl xl:text-6xl"
               style={{ textWrap: 'balance' }}
             >
-              Blacklake Tape 1986
+              St. Luke’s Hospital
             </h1>
             <p className="max-w-lg text-xs leading-relaxed text-[#D1D5DB] sm:text-sm">
-              On July 13, 1986, investigators Mark Frost, Jane Aurelia, Charles Baron, and Luke
-              Thomas vanished inside sealed Blacklake Sanatorium—shuttered in 1985 after alleged
-              illegal 1981 experiments. Three weeks later, Officer Matthew Riverston breaches Main
-              Reception armed with a .38 revolver and a Sony Betamovie to record the truth and
-              escape alive.
+              Walk the seamless First Floor architectural plan of St. Luke’s Hospital in full-color
+              1980s Sony Betamovie optics—from the Entrance &amp; Reception glass service window,
+              through the OPD Room, Wards 01 &amp; 02, Prisoner Patients Cells, Medicine Storage,
+              Autopsy &amp; Room Z, Mortuary 01, and Cold Storage.
             </p>
           </div>
 
@@ -126,7 +125,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               className="inline-flex min-h-[44px] items-center gap-2 border border-[#E53935] bg-[#E53935] px-5 py-2.5 font-mono-osd text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#DC2626] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] whitespace-nowrap shrink-0"
             >
               <Play className="h-4 w-4 fill-current" />
-              Insert Betamax Cassette &amp; Play
+              Start Recording &amp; Explore
             </button>
 
             {hasSave && (
@@ -142,19 +141,19 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </div>
         </div>
 
-        {/* Right Column: Difficulty Mode & Field Brief */}
+        {/* Right Column: Battery Mode & Field Rig */}
         <div className="space-y-3.5 lg:col-span-5">
-          {/* Difficulty Mode Selector */}
+          {/* Battery Mode Selector */}
           <div className="border border-[#2C3540] bg-[#090B0E]/88 p-3.5 sm:p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="font-mono-osd text-xs font-medium tracking-wider text-white">
-                Difficulty Mode
+                Battery Mode
               </span>
               <span className="font-mono-osd text-[11px] text-[#F59E0B]">
                 {DIFFICULTY_CONFIG[difficulty].shortDesc}
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Difficulty Mode">
+            <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Battery Mode">
               {DIFFICULTY_ORDER.map((mode) => {
                 const cfg = DIFFICULTY_CONFIG[mode];
                 const active = difficulty === mode;
@@ -181,13 +180,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           {/* Concise Sony Betamovie Field Rig Summary */}
           <div className="border border-[#232A33] bg-[#090B0E]/85 p-3.5 sm:p-4 space-y-2 text-xs text-[#D1D5DB]">
             <div className="font-mono-osd text-[11px] tracking-wider text-[#F59E0B] uppercase">
-              Sony Betamovie &amp; Service Rig
+              Wing Progression &amp; Betamovie Optics
             </div>
             <p className="leading-relaxed text-[#9CA3AF]">
-              Unlit indoor rooms drain sanity in darkness. Flip wall switches, manage your halogen
-              lamp (F) and IR gain (N), conserve scarce .38 rounds (G fire / X reload), inspect
-              case files (J), recover the heavy torch (Q) and crucifix inside the wards, and tune
-              binaural audio in Settings.
+              Unlock each wing in sequence using keys, keycards, the North Service Spine breaker
+              cabinet, and the Autopsy keypad. Toggle wall light switches, use your halogen lamp
+              (F), heavy torch (Q), IR gain (N), 6x zoom (Z), and open the Floor 1X Blueprint &amp;
+              Logs anytime with (J).
             </p>
           </div>
         </div>
@@ -202,19 +201,19 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <span aria-hidden="true">·</span>
           <span>E / Tap: Interact</span>
           <span aria-hidden="true">·</span>
-          <span>G / X: .38 &amp; Load</span>
-          <span aria-hidden="true">·</span>
           <span>F: Lamp</span>
           <span aria-hidden="true">·</span>
           <span>Q: Torch</span>
           <span aria-hidden="true">·</span>
           <span>N: IR</span>
           <span aria-hidden="true">·</span>
-          <span>J: Notes</span>
+          <span>Z: Zoom</span>
+          <span aria-hidden="true">·</span>
+          <span>J: Blueprint Map</span>
           <span aria-hidden="true">·</span>
           <span>H: Menu</span>
         </div>
-        <span className="text-[#F59E0B] whitespace-nowrap">9 AREAS · 2 ENDINGS</span>
+        <span className="text-[#F59E0B] whitespace-nowrap">1 LEVEL · FLOOR PLAN 1X</span>
       </div>
     </div>
   );

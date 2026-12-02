@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Battery, Crosshair, Eye, Flashlight, Hand, PersonStanding, RotateCw, Sun, Wind, ZoomIn } from 'lucide-react';
+import { Battery, Eye, Flashlight, Hand, PersonStanding, Sun, ZoomIn } from 'lucide-react';
 import { HudSnapshot } from '../game/types';
 
 interface TouchControlsOverlayProps {
@@ -12,9 +12,6 @@ interface TouchControlsOverlayProps {
   onToggleNightVision: () => void;
   onToggleZoom: () => void;
   onReloadBattery: () => void;
-  onFireRevolver: () => void;
-  onReloadRevolver: () => void;
-  onSprayDeodorant: () => void;
 }
 
 export const TouchControlsOverlay: React.FC<TouchControlsOverlayProps> = ({
@@ -27,9 +24,6 @@ export const TouchControlsOverlay: React.FC<TouchControlsOverlayProps> = ({
   onToggleNightVision,
   onToggleZoom,
   onReloadBattery,
-  onFireRevolver,
-  onReloadRevolver,
-  onSprayDeodorant,
 }) => {
   const stickRef = useRef<HTMLDivElement | null>(null);
   const stickTouchIdRef = useRef<number | null>(null);
@@ -44,10 +38,10 @@ export const TouchControlsOverlay: React.FC<TouchControlsOverlayProps> = ({
   const stickRadiusRef = useRef<number>(40);
 
   useEffect(() => {
-    if (hud.isHiding || hud.stamina <= 1) {
+    if (hud.stamina <= 1) {
       setSprintLocked(false);
     }
-  }, [hud.isHiding, hud.stamina]);
+  }, [hud.stamina]);
 
   useEffect(() => {
     onMove(moveVecRef.current.right, moveVecRef.current.forward, sprintLocked);
@@ -162,12 +156,8 @@ export const TouchControlsOverlay: React.FC<TouchControlsOverlayProps> = ({
     }
   };
 
-  const canInteract = Boolean(hud.targetPrompt || hud.isHiding);
-  const interactText = hud.isHiding
-    ? 'Exit Locker'
-    : hud.targetPrompt
-      ? hud.targetPrompt
-      : 'Interact';
+  const canInteract = Boolean(hud.targetPrompt);
+  const interactText = hud.targetPrompt ?? 'Interact';
 
   return (
     <div className="pointer-events-none fixed inset-0 z-15">
@@ -199,33 +189,31 @@ export const TouchControlsOverlay: React.FC<TouchControlsOverlayProps> = ({
           {sprintLocked ? 'Sprint ON' : 'Sprint'}
         </button>
 
-        {!hud.isHiding && (
+        <div
+          ref={stickRef}
+          onTouchStart={handleStickTouchStart}
+          onTouchMove={handleStickTouchMove}
+          onTouchEnd={handleStickTouchEnd}
+          onTouchCancel={handleStickTouchEnd}
+          className={`relative flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-full border touch-none transition-colors ${
+            stickActive
+              ? 'border-[#F59E0B]/80 bg-[#090B0E]/78'
+              : 'border-[#2C3540] bg-[#090B0E]/60'
+          }`}
+          aria-label="Movement thumbstick"
+        >
+          <div className="pointer-events-none h-16 w-16 sm:h-20 sm:w-20 rounded-full border border-white/15" />
           <div
-            ref={stickRef}
-            onTouchStart={handleStickTouchStart}
-            onTouchMove={handleStickTouchMove}
-            onTouchEnd={handleStickTouchEnd}
-            onTouchCancel={handleStickTouchEnd}
-            className={`relative flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-full border touch-none transition-colors ${
+            className={`pointer-events-none absolute h-10 w-10 sm:h-11 sm:w-11 rounded-full border transition-colors ${
               stickActive
-                ? 'border-[#F59E0B]/80 bg-[#090B0E]/78'
-                : 'border-[#2C3540] bg-[#090B0E]/60'
+                ? 'border-[#F59E0B] bg-[#F59E0B]/90'
+                : 'border-[#E8E6E1]/60 bg-[#E8E6E1]/30'
             }`}
-            aria-label="Movement thumbstick"
-          >
-            <div className="pointer-events-none h-16 w-16 sm:h-20 sm:w-20 rounded-full border border-white/15" />
-            <div
-              className={`pointer-events-none absolute h-10 w-10 sm:h-11 sm:w-11 rounded-full border transition-colors ${
-                stickActive
-                  ? 'border-[#F59E0B] bg-[#F59E0B]/90'
-                  : 'border-[#E8E6E1]/60 bg-[#E8E6E1]/30'
-              }`}
-              style={{
-                transform: `translate3d(${knobOffset.x}px, ${knobOffset.y}px, 0)`,
-              }}
-            />
-          </div>
-        )}
+            style={{
+              transform: `translate3d(${knobOffset.x}px, ${knobOffset.y}px, 0)`,
+            }}
+          />
+        </div>
       </div>
 
       {/* Right Thumb Zone: Primary Interact + Optics Cluster */}
@@ -325,57 +313,6 @@ export const TouchControlsOverlay: React.FC<TouchControlsOverlayProps> = ({
           >
             <Battery className="h-3.5 w-3.5 text-[#10B981]" />
             {hud.isReloadingBattery ? 'Swap' : 'Cell'}
-          </button>
-
-          <button
-            type="button"
-            onTouchStart={(e) => {
-              e.stopPropagation();
-            }}
-            onClick={onFireRevolver}
-            disabled={hud.isHiding || hud.isReloadingRevolver}
-            className={`inline-flex min-h-[42px] sm:min-h-[44px] min-w-[66px] sm:min-w-[74px] items-center justify-center gap-1 border px-2.5 sm:px-3 py-1.5 sm:py-2 font-mono-osd text-[11px] sm:text-xs whitespace-nowrap shrink-0 touch-none disabled:opacity-45 ${
-              hud.revolverAmmo > 0
-                ? 'border-[#E53935]/75 bg-[#090B0E]/88 text-white active:bg-[#E53935]'
-                : 'border-[#232A33] bg-[#090B0E]/65 text-[#6B7280]'
-            }`}
-          >
-            <Crosshair className="h-3.5 w-3.5 text-[#F59E0B]" />
-            <span className="tabular-nums">.38 ({hud.revolverAmmo})</span>
-          </button>
-
-          <button
-            type="button"
-            onTouchStart={(e) => {
-              e.stopPropagation();
-            }}
-            onClick={onReloadRevolver}
-            disabled={hud.isReloadingRevolver || hud.revolverReserve <= 0 || hud.revolverAmmo >= hud.revolverMax}
-            className="inline-flex min-h-[42px] sm:min-h-[44px] min-w-[66px] sm:min-w-[74px] items-center justify-center gap-1 border border-[#2C3540] bg-[#090B0E]/82 px-2.5 sm:px-3 py-1.5 sm:py-2 font-mono-osd text-[11px] sm:text-xs text-[#E8E6E1] active:border-[#F59E0B] disabled:opacity-45 whitespace-nowrap shrink-0 touch-none"
-          >
-            <RotateCw className="h-3.5 w-3.5" />
-            <span className="tabular-nums">{hud.isReloadingRevolver ? 'Load...' : `Load (${hud.revolverReserve})`}</span>
-          </button>
-
-          <button
-            type="button"
-            onTouchStart={(e) => {
-              e.stopPropagation();
-            }}
-            onClick={onSprayDeodorant}
-            disabled={hud.isHiding || (!hud.directorsPass && hud.deodorantSprays <= 0)}
-            className={`inline-flex min-h-[42px] sm:min-h-[44px] min-w-[66px] sm:min-w-[74px] items-center justify-center gap-1 border px-2.5 sm:px-3 py-1.5 sm:py-2 font-mono-osd text-[11px] sm:text-xs whitespace-nowrap shrink-0 touch-none disabled:opacity-45 ${
-              hud.scentMaskTimer > 0
-                ? 'border-[#10B981] bg-[#10B981] font-semibold text-black'
-                : 'border-[#2C3540] bg-[#090B0E]/82 text-[#E8E6E1] active:border-[#10B981]'
-            }`}
-          >
-            <Wind className="h-3.5 w-3.5 text-[#34D399]" />
-            <span className="tabular-nums">
-              {hud.scentMaskTimer > 0
-                ? `Mask ${Math.ceil(hud.scentMaskTimer)}s`
-                : `Spray (${hud.directorsPass ? 'INF' : hud.deodorantSprays})`}
-            </span>
           </button>
         </div>
       </div>

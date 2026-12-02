@@ -1,43 +1,84 @@
 import React, { useEffect, useState } from 'react';
-import { FileText, MapPin, X } from 'lucide-react';
+import { Compass, FileText, MapPin, X } from 'lucide-react';
+import { FloorWingWarpId } from '../game/GameEngine';
 import { NOTES, ZONE_METADATA } from '../game/storyData';
 import { ZoneId } from '../game/types';
 
 interface ArchiveModalProps {
   collectedNoteIds: string[];
   currentZone: ZoneId;
+  areaLabel: string;
   initialNoteId?: string;
+  initialTab?: 'blueprint' | 'records';
   directorsPass?: boolean;
-  onTeleportZone?: (zone: ZoneId) => void;
+  onWarpWing?: (wingId: FloorWingWarpId) => void;
   onClose: () => void;
 }
 
-const ZONE_ORDER: ZoneId[] = [
-  'reception',
-  'cells',
-  'infirmary',
-  'second_floor',
-  'attic',
-  'hydrotherapy',
-  'basement',
-  'vault',
-  'sewer',
+const WING_WARPS: Array<{ id: FloorWingWarpId; label: string }> = [
+  { id: 'entrance', label: 'Entrance' },
+  { id: 'ward1', label: 'Ward 01' },
+  { id: 'ward2', label: 'Ward 02' },
+  { id: 'prison', label: 'Cells' },
+  { id: 'medicine', label: 'Med Stor' },
+  { id: 'autopsy', label: 'Autopsy' },
+  { id: 'cold_storage', label: 'Cold Stor' },
+  { id: 'basement', label: 'Basement' },
+];
+
+const WING_DIRECTORY = [
+  {
+    name: 'Entrance, Reception & 1970s Elevator',
+    sector: 'South Center',
+    detail: 'Blacked-out waiting hall leading to glass-protected Reception (OPD Key on counter) and the west-facing 1970s walnut-and-brass patient elevator.',
+  },
+  {
+    name: 'Power & Utility Plant + Basement Stairwell',
+    sector: 'East Utility Plant',
+    detail: 'Expanded generator room with diesel engine, HV switchgear, step-down transformer, bulk fuel tanks, and stairwell portal down to the Hospital Basement.',
+  },
+  {
+    name: 'Hospital Sub-Level Basement',
+    sector: 'Below Utility Plant',
+    detail: 'Interconnected sub-level housing Main Pipe Spine, Boiler & Incinerator Plant, Sump Tunnels, Central Laundry & Linen Chute, and Maintenance/Archive Vault.',
+  },
+  {
+    name: 'OPD Room & Nurses’ Station',
+    sector: 'Flanking Reception',
+    detail: 'OPD Room (west) holds Ward 01 Key; Nurses’ Station Records (east) holds Ward 02 & Prisoner Block keys.',
+  },
+  {
+    name: 'Ward 01 Male & Ward 02 Female',
+    sector: 'SW & SE Wings',
+    detail: 'Double-door 8-bed patient wards with bathroom doors and enclosed toilet stalls; hold Nurses’ & Med keycards.',
+  },
+  {
+    name: 'Prisoner Block & North Service Spine',
+    sector: 'NW & NE Wings',
+    detail: 'Cinderblock Prisoner Block (Cells 1–8, Control Booth, open Sanatory) plus North Service Spine portals to Autopsy / Room Z and Mortuary 01 / Cold Storage.',
+  },
 ];
 
 export const ArchiveModal: React.FC<ArchiveModalProps> = ({
   collectedNoteIds,
   currentZone,
+  areaLabel,
   initialNoteId,
+  initialTab,
   directorsPass = false,
-  onTeleportZone,
+  onWarpWing,
   onClose,
 }) => {
   const available = NOTES.filter((n) => collectedNoteIds.includes(n.id));
+  const [activeTab, setActiveTab] = useState<'blueprint' | 'records'>(
+    initialNoteId ? 'records' : initialTab ?? 'blueprint'
+  );
   const [selectedId, setSelectedId] = useState<string>(
     initialNoteId && collectedNoteIds.includes(initialNoteId)
       ? initialNoteId
       : available[0]?.id ?? ''
   );
+  const [blueprintError, setBlueprintError] = useState(false);
 
   const selectedNote = available.find((n) => n.id === selectedId) ?? null;
 
@@ -55,154 +96,183 @@ export const ArchiveModal: React.FC<ArchiveModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#050608]/90 p-2.5 sm:p-4 md:p-8 text-[#E8E6E1]">
-      <div className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden border border-[#2C3540] bg-[#090B0E]">
+      <div className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden border border-[#2C3540] bg-[#090B0E]">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E242B] px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <FileText className="h-4 w-4 text-[#F59E0B] shrink-0" />
+            <Compass className="h-4 w-4 text-[#F59E0B] shrink-0" />
             <h2 className="font-display text-xl sm:text-2xl font-semibold text-white">
-              Case Archive &amp; Wing Schematic
+              St. Luke’s Hospital — Floor 1X Blueprint &amp; Logs
             </h2>
             <span className="font-mono-osd text-[11px] sm:text-xs text-[#9CA3AF] tabular-nums">
-              {available.length} of {NOTES.length} Records
+              {available.length} of {NOTES.length} Logs
             </span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex min-h-[36px] items-center gap-1.5 border border-[#2C3540] bg-[#14181F] px-3 py-1.5 font-mono-osd text-xs text-[#E8E6E1] hover:border-[#F59E0B] hover:text-white whitespace-nowrap shrink-0"
-          >
-            <X className="h-3.5 w-3.5" />
-            Close
-          </button>
-        </div>
-
-        {/* Facility Progression Strip */}
-        <div className="vhs-scroll flex shrink-0 overflow-x-auto border-b border-[#1E242B] bg-[#0E1217]">
-          {ZONE_ORDER.map((zid, idx) => {
-            const isCurrent = zid === currentZone;
-            const meta = ZONE_METADATA[zid];
-            if (directorsPass && onTeleportZone) {
-              return (
-                <button
-                  key={zid}
-                  type="button"
-                  onClick={() => onTeleportZone(zid)}
-                  title={`Director’s Pass Fast-Travel: ${meta.title}`}
-                  className={`min-w-[142px] shrink-0 border-r border-[#1E242B] px-3 py-2 text-left transition-colors last:border-r-0 ${
-                    isCurrent
-                      ? 'bg-[#1A2029] text-white'
-                      : 'text-[#9CA3AF] hover:bg-[#14181F] hover:text-white'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1 font-mono-osd text-[10px]">
-                    <span className="inline-flex items-center gap-1 text-[#F59E0B]">
-                      {isCurrent && <MapPin className="h-3 w-3 text-[#E53935]" />}
-                      AREA {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span className={isCurrent ? 'text-[#E53935]' : 'text-[#6B7280]'}>
-                      {isCurrent ? 'HERE' : 'WARP'}
-                    </span>
-                  </div>
-                  <div className="mt-0.5 truncate text-xs font-medium">{meta.title}</div>
-                </button>
-              );
-            }
-            return (
-              <div
-                key={zid}
-                className={`min-w-[135px] shrink-0 border-r border-[#1E242B] px-3 py-2 last:border-r-0 ${
-                  isCurrent ? 'bg-[#1A2029] text-white' : 'text-[#6B7280]'
+          <div className="flex items-center gap-2">
+            <div className="inline-flex border border-[#232A33] bg-[#0E1217]">
+              <button
+                type="button"
+                onClick={() => setActiveTab('blueprint')}
+                className={`px-3 py-1.5 font-mono-osd text-xs transition-colors whitespace-nowrap ${
+                  activeTab === 'blueprint'
+                    ? 'bg-[#F59E0B] font-semibold text-black'
+                    : 'text-[#D1D5DB] hover:text-white'
                 }`}
               >
-                <div className="flex items-center gap-1 font-mono-osd text-[10px]">
-                  {isCurrent && <MapPin className="h-3 w-3 text-[#F59E0B]" />}
-                  <span className={isCurrent ? 'text-[#F59E0B]' : undefined}>
-                    AREA {String(idx + 1).padStart(2, '0')}
-                  </span>
-                </div>
-                <div className="mt-0.5 truncate text-xs font-medium">{meta.title}</div>
-              </div>
-            );
-          })}
+                Floor Plan 1X
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('records')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-mono-osd text-xs transition-colors whitespace-nowrap ${
+                  activeTab === 'records'
+                    ? 'bg-[#F59E0B] font-semibold text-black'
+                    : 'text-[#D1D5DB] hover:text-white'
+                }`}
+              >
+                <FileText className="h-3.5 w-3.5" />
+                Facility Logs
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex min-h-[36px] items-center gap-1.5 border border-[#2C3540] bg-[#14181F] px-3 py-1.5 font-mono-osd text-xs text-[#E8E6E1] hover:border-[#F59E0B] hover:text-white whitespace-nowrap shrink-0"
+            >
+              <X className="h-3.5 w-3.5" />
+              Close
+            </button>
+          </div>
         </div>
 
-        {/* Notes List & Reader */}
-        <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-3">
-          <div className="vhs-scroll max-h-[24dvh] shrink-0 overflow-y-auto border-b border-[#1E242B] md:max-h-none md:border-b-0 md:border-r">
-            {NOTES.map((note) => {
-              const owned = collectedNoteIds.includes(note.id);
-              const active = note.id === selectedId;
-              return (
+        {/* Current Location Strip (+ Wing Warp when Director's Pass active) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 shrink-0 border-b border-[#1E242B] bg-[#0E1217] px-4 py-2.5 sm:px-6">
+          <div className="flex items-center gap-2 font-mono-osd text-xs">
+            <MapPin className="h-3.5 w-3.5 text-[#F59E0B] shrink-0" />
+            <span className="text-[#F59E0B]">{ZONE_METADATA[currentZone].title.toUpperCase()}</span>
+            <span className="text-[#4B5563]">·</span>
+            <span className="text-white">{areaLabel}</span>
+          </div>
+
+          {directorsPass && onWarpWing && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-mono-osd text-[10px] text-[#F59E0B] mr-1">WARP:</span>
+              {WING_WARPS.map((w) => (
                 <button
-                  key={note.id}
+                  key={w.id}
                   type="button"
-                  disabled={!owned}
-                  onClick={() => owned && setSelectedId(note.id)}
-                  className={`flex w-full flex-col items-start gap-1 border-b border-[#1E242B] px-4 py-3 sm:px-5 sm:py-3.5 text-left transition-colors ${
-                    !owned
-                      ? 'cursor-not-allowed opacity-35'
-                      : active
-                        ? 'bg-[#14181F] text-white'
-                        : 'hover:bg-[#0E1217] text-[#D1D5DB]'
-                  }`}
+                  onClick={() => onWarpWing(w.id)}
+                  className="border border-[#2C3540] bg-[#14181F] px-2 py-1 font-mono-osd text-[10px] text-[#E8E6E1] hover:border-[#F59E0B] hover:text-white whitespace-nowrap shrink-0"
                 >
-                  <div className="flex w-full items-center justify-between font-mono-osd text-[11px]">
-                    <span className={active ? 'text-[#F59E0B]' : 'text-[#9CA3AF]'}>{note.code}</span>
-                    <span>{owned ? note.date : 'UNREAD'}</span>
-                  </div>
-                  <div className="text-sm font-medium">{owned ? note.title : 'Uncollected Document'}</div>
+                  {w.label}
                 </button>
-              );
-            })}
-          </div>
-
-          <div className="vhs-scroll min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 md:col-span-2">
-            {selectedNote ? (
-              <div className="space-y-4 sm:space-y-5 bg-[#EAE5D9] p-4 sm:p-6 text-[#181614]">
-                <div className="border-b border-black/20 pb-3">
-                  <div className="flex items-center justify-between font-mono-osd text-xs text-[#6B2D24]">
-                    <span>{selectedNote.code}</span>
-                    <span>{selectedNote.date}</span>
-                  </div>
-                  <h3 className="font-display mt-1 text-2xl sm:text-3xl font-bold text-[#11100E]">
-                    {selectedNote.title}
-                  </h3>
-                  <div className="mt-1 text-xs font-medium text-[#4A4640]">
-                    Filed by: {selectedNote.author}
-                  </div>
-                </div>
-
-                <div className="space-y-3 text-sm leading-relaxed text-[#22201D]">
-                  {selectedNote.body.map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))}
-                </div>
-
-                {selectedNote.schematicLines && selectedNote.schematicLines.length > 0 && (
-                  <div className="space-y-1.5 border border-[#2C3540] bg-[#0E1217] p-4 text-[#E8E6E1]">
-                    <div className="font-mono-osd text-[10px] tracking-widest text-[#F59E0B]">
-                      HAND-DRAWN ESCAPE SCHEMATIC
-                    </div>
-                    <pre className="overflow-x-auto font-mono-osd text-[11px] leading-snug text-white">
-                      {selectedNote.schematicLines.join('\n')}
-                    </pre>
-                  </div>
-                )}
-
-                {selectedNote.clueHighlight && (
-                  <div className="border border-[#B45309]/40 bg-[#F59E0B]/15 p-3 font-mono-osd text-xs font-semibold text-[#181614]">
-                    Note: {selectedNote.clueHighlight}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="flex h-full items-center justify-center text-sm text-[#9CA3AF]">
-                No case files or field notes collected yet. Inspect papers on desks and cots.
-              </div>
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
+
+        {/* Tab Content */}
+        {activeTab === 'blueprint' ? (
+          <div className="vhs-scroll min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+            <div className="border border-[#2C3540] bg-[#050608] p-2 sm:p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1 font-mono-osd text-[11px] text-[#9CA3AF]">
+                <span className="text-[#F59E0B]">ST. LUKE’S HOSPITAL — FLOOR PLAN 1X</span>
+                <span>SINGLE GROUND LEVEL · CONTINUOUS CORRIDOR LOOP</span>
+              </div>
+              {blueprintError ? (
+                <div className="flex min-h-[220px] items-center justify-center border border-[#1E242B] bg-[#0E1217] p-6 text-center font-mono-osd text-xs text-[#9CA3AF]">
+                  Architectural blueprint sheet unavailable. Use the wing directory below for navigation.
+                </div>
+              ) : (
+                <img
+                  src="/assets/aistudio/elevatorx_abc3235c.jpg"
+                  alt="St. Luke's Hospital Floor Plan 1X with Elevator"
+                  referrerPolicy="no-referrer"
+                  onError={() => setBlueprintError(true)}
+                  className="mx-auto max-h-[46dvh] w-full object-contain bg-[#EAE5D9]"
+                />
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {WING_DIRECTORY.map((wing) => (
+                <div key={wing.name} className="border border-[#232A33] bg-[#0E1217] p-3 space-y-1">
+                  <div className="font-mono-osd text-[10px] tracking-wider text-[#F59E0B] uppercase">
+                    {wing.sector}
+                  </div>
+                  <div className="text-xs font-semibold text-white">{wing.name}</div>
+                  <p className="text-[11px] leading-relaxed text-[#9CA3AF]">{wing.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-3">
+            <div className="vhs-scroll max-h-[24dvh] shrink-0 overflow-y-auto border-b border-[#1E242B] md:max-h-none md:border-b-0 md:border-r">
+              {NOTES.map((note) => {
+                const owned = collectedNoteIds.includes(note.id);
+                const active = note.id === selectedId;
+                return (
+                  <button
+                    key={note.id}
+                    type="button"
+                    disabled={!owned}
+                    onClick={() => owned && setSelectedId(note.id)}
+                    className={`flex w-full flex-col items-start gap-1 border-b border-[#1E242B] px-4 py-3 sm:px-5 sm:py-3.5 text-left transition-colors ${
+                      !owned
+                        ? 'cursor-not-allowed opacity-35'
+                        : active
+                          ? 'bg-[#14181F] text-white'
+                          : 'hover:bg-[#0E1217] text-[#D1D5DB]'
+                    }`}
+                  >
+                    <div className="flex w-full items-center justify-between font-mono-osd text-[11px]">
+                      <span className={active ? 'text-[#F59E0B]' : 'text-[#9CA3AF]'}>{note.code}</span>
+                      <span>{owned ? note.date : 'UNREAD'}</span>
+                    </div>
+                    <div className="text-sm font-medium">{owned ? note.title : 'Uncollected Facility Log'}</div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="vhs-scroll min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 md:col-span-2">
+              {selectedNote ? (
+                <div className="space-y-4 sm:space-y-5 bg-[#EAE5D9] p-4 sm:p-6 text-[#181614]">
+                  <div className="border-b border-black/20 pb-3">
+                    <div className="flex items-center justify-between font-mono-osd text-xs text-[#6B2D24]">
+                      <span>{selectedNote.code}</span>
+                      <span>{selectedNote.date}</span>
+                    </div>
+                    <h3 className="font-display mt-1 text-2xl sm:text-3xl font-bold text-[#11100E]">
+                      {selectedNote.title}
+                    </h3>
+                    <div className="mt-1 text-xs font-medium text-[#4A4640]">
+                      Source: {selectedNote.author}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 text-sm leading-relaxed text-[#22201D]">
+                    {selectedNote.body.map((para, i) => (
+                      <p key={i}>{para}</p>
+                    ))}
+                  </div>
+
+                  {selectedNote.clueHighlight && (
+                    <div className="border border-[#B45309]/40 bg-[#F59E0B]/15 p-3 font-mono-osd text-xs font-semibold text-[#181614]">
+                      Note: {selectedNote.clueHighlight}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex h-full items-center justify-center text-sm text-[#9CA3AF]">
+                  No facility logs collected yet. Inspect folders and clipboards on desks as you explore.
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

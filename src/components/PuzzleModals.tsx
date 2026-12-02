@@ -7,15 +7,14 @@ import {
   Lock,
   Maximize2,
   Minimize2,
-  RotateCcw,
   Settings,
   Sliders,
   Volume2,
   X,
 } from 'lucide-react';
 import { UiSoundKind } from '../game/binauralAudio';
-import { DIFFICULTY_CONFIG, DIFFICULTY_ORDER, ENDINGS, NOTES, TOUCH_MODE_ORDER } from '../game/storyData';
-import { EndingId, GameSettings } from '../game/types';
+import { DIFFICULTY_CONFIG, DIFFICULTY_ORDER, TOUCH_MODE_ORDER } from '../game/storyData';
+import { GameSettings } from '../game/types';
 import { DirectorsPassBox } from './DirectorsPassBox';
 
 /* ============================================================================
@@ -113,7 +112,7 @@ export const KeypadModal: React.FC<KeypadModalProps> = ({
           </button>
         </div>
 
-        <div className="border border-[#2C3540] bg-[#050608] py-3 text-center font-mono-osd text-2xl tracking-[0.45em] text-[#F59E0B]">
+        <div className="border border-[#2C3540] bg-[#050608] py-3 text-center font-mono-osd text-2xl tracking-[0.45em] text-[#F59E0B] tabular-nums">
           {digits.padEnd(4, '_')}
         </div>
 
@@ -156,6 +155,7 @@ export const KeypadModal: React.FC<KeypadModalProps> = ({
             type="button"
             onClick={handleSubmit}
             className="flex items-center justify-center border border-[#10B981] bg-[#10B981] py-3 font-mono-osd text-xs font-semibold text-black hover:bg-[#34D399]"
+            aria-label="Submit code"
           >
             <Check className="h-4 w-4" />
           </button>
@@ -181,11 +181,11 @@ interface BreakerModalProps {
 
 export const BreakerModal: React.FC<BreakerModalProps> = ({
   initialSwitches,
-  title = 'Hydrotherapy Relay Cabinet',
-  description = 'Set the three heavy circuit breakers to route emergency power to the Sub-Basement Service Lift without shorting Tank II.',
+  title = 'North Service Spine Breaker Cabinet',
+  description = 'Configure the three main relays to energize the Autopsy Wing, Room Z, Mortuary 01, and Cold Storage.',
   solution = [true, false, true],
-  energizedLabel = 'Lift Relay: ENERGIZED',
-  offlineLabel = 'Lift Relay: OFFLINE',
+  energizedLabel = 'Main Relay: ENERGIZED',
+  offlineLabel = 'Main Relay: STANDBY',
   onToggleSwitches,
   onClose,
 }) => {
@@ -311,67 +311,67 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   }, [onResume]);
 
   return (
-  <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#050608]/88 p-3 sm:p-4 text-[#E8E6E1]">
-    <div className="max-h-[92dvh] w-full max-w-sm overflow-y-auto vhs-scroll border border-[#2C3540] bg-[#090B0E] p-5 sm:p-6 space-y-4">
-      <div className="border-b border-[#1E242B] pb-3">
-        <div className="font-mono-osd text-xs text-[#F59E0B]">BETAMOVIE PAUSED</div>
-        <h2 className="font-display text-3xl font-semibold text-white">Blacklake Tape 1986</h2>
-      </div>
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#050608]/88 p-3 sm:p-4 text-[#E8E6E1]">
+      <div className="max-h-[92dvh] w-full max-w-sm overflow-y-auto vhs-scroll border border-[#2C3540] bg-[#090B0E] p-5 sm:p-6 space-y-4">
+        <div className="border-b border-[#1E242B] pb-3">
+          <div className="font-mono-osd text-xs text-[#F59E0B]">BETAMOVIE PAUSED</div>
+          <h2 className="font-display text-3xl font-semibold text-white">St. Luke’s Hospital</h2>
+        </div>
 
-      <div className="flex flex-col gap-2.5">
-        <button
-          type="button"
-          onClick={onResume}
-          className="border border-[#E53935] bg-[#E53935] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#DC2626]"
-        >
-          Resume Recording
-        </button>
-        <button
-          type="button"
-          onClick={onOpenArchive}
-          className="inline-flex items-center justify-center gap-2 border border-[#2C3540] bg-[#14181F] px-4 py-2.5 text-sm text-white hover:border-[#F59E0B]"
-        >
-          <FileText className="h-4 w-4 text-[#F59E0B]" />
-          Case Notes &amp; Map
-        </button>
-        <button
-          type="button"
-          onClick={onOpenSettings}
-          className="inline-flex items-center justify-center gap-2 border border-[#2C3540] bg-[#14181F] px-4 py-2.5 text-sm text-white hover:border-[#F59E0B]"
-        >
-          <Settings className="h-4 w-4 text-[#F59E0B]" />
-          Settings
-        </button>
-        {canFullscreen && (
+        <div className="flex flex-col gap-2.5">
           <button
             type="button"
-            onClick={onToggleFullscreen}
+            onClick={onResume}
+            className="border border-[#E53935] bg-[#E53935] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#DC2626]"
+          >
+            Resume Recording
+          </button>
+          <button
+            type="button"
+            onClick={onOpenArchive}
             className="inline-flex items-center justify-center gap-2 border border-[#2C3540] bg-[#14181F] px-4 py-2.5 text-sm text-white hover:border-[#F59E0B]"
           >
-            {isFullscreen ? (
-              <>
-                <Minimize2 className="h-4 w-4" />
-                Exit Fullscreen
-              </>
-            ) : (
-              <>
-                <Maximize2 className="h-4 w-4" />
-                Enter Fullscreen
-              </>
-            )}
+            <FileText className="h-4 w-4 text-[#F59E0B]" />
+            Blueprint &amp; Logs [J]
           </button>
-        )}
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="inline-flex items-center justify-center gap-2 border border-[#2C3540] bg-[#14181F] px-4 py-2.5 text-sm text-white hover:border-[#F59E0B]"
+          >
+            <Settings className="h-4 w-4 text-[#F59E0B]" />
+            Settings
+          </button>
+          {canFullscreen && (
+            <button
+              type="button"
+              onClick={onToggleFullscreen}
+              className="inline-flex items-center justify-center gap-2 border border-[#2C3540] bg-[#14181F] px-4 py-2.5 text-sm text-white hover:border-[#F59E0B]"
+            >
+              {isFullscreen ? (
+                <>
+                  <Minimize2 className="h-4 w-4" />
+                  Exit Fullscreen
+                </>
+              ) : (
+                <>
+                  <Maximize2 className="h-4 w-4" />
+                  Enter Fullscreen
+                </>
+              )}
+            </button>
+          )}
 
-        <button
-          type="button"
-          onClick={onQuitToTitle}
-          className="border border-[#1E242B] px-4 py-2 text-xs font-mono-osd text-[#9CA3AF] hover:border-[#2C3540] hover:text-white"
-        >
-          Exit to Title Tape
-        </button>
+          <button
+            type="button"
+            onClick={onQuitToTitle}
+            className="border border-[#1E242B] px-4 py-2 text-xs font-mono-osd text-[#9CA3AF] hover:border-[#2C3540] hover:text-white"
+          >
+            Exit to Title Screen
+          </button>
+        </div>
       </div>
     </div>
-  </div>
   );
 };
 
@@ -435,12 +435,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="space-y-4 text-sm">
           <div className="space-y-2 border-b border-[#1E242B] pb-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono-osd text-xs">
-              <span className="text-white">Difficulty Mode</span>
+              <span className="text-white">Battery Mode</span>
               <span className="text-[#F59E0B]">
                 {DIFFICULTY_CONFIG[settings.difficulty].shortDesc}
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Difficulty Mode">
+            <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Battery Mode">
               {DIFFICULTY_ORDER.map((mode) => {
                 const cfg = DIFFICULTY_CONFIG[mode];
                 const active = settings.difficulty === mode;
@@ -502,7 +502,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <label className="block space-y-1.5">
             <div className="flex justify-between font-mono-osd text-xs">
               <span>Master Volume</span>
-              <span className="text-[#F59E0B]">{Math.round(settings.masterVolume * 100)}%</span>
+              <span className="text-[#F59E0B] tabular-nums">{Math.round(settings.masterVolume * 100)}%</span>
             </div>
             <input
               type="range"
@@ -518,7 +518,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <label className="block space-y-1.5">
             <div className="flex justify-between font-mono-osd text-xs">
               <span>Look Sensitivity</span>
-              <span className="text-[#F59E0B]">{settings.mouseSensitivity.toFixed(1)}x</span>
+              <span className="text-[#F59E0B] tabular-nums">{settings.mouseSensitivity.toFixed(1)}x</span>
             </div>
             <input
               type="range"
@@ -541,7 +541,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 Betamax Magnetic Grain
                 {directorsPass && settings.rawVisuals ? ' (Off in Raw Mode)' : ''}
               </span>
-              <span className="text-[#F59E0B]">{Math.round(settings.vhsGrain * 100)}%</span>
+              <span className="text-[#F59E0B] tabular-nums">{Math.round(settings.vhsGrain * 100)}%</span>
             </div>
             <input
               type="range"
@@ -561,9 +561,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             }`}
           >
             <div>
-              <div className="text-sm font-medium text-white">Reduced Flash &amp; Camera Jolt</div>
+              <div className="text-sm font-medium text-white">Reduced Flash &amp; Motion</div>
               <div className="text-xs text-[#9CA3AF]">
-                Disables rapid strobe flashes during jumpscare spikes
+                Disables subtle camera turn bank &amp; tape tracking tears
               </div>
             </div>
             <input
@@ -613,8 +613,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <span className="font-mono-osd text-[10px] text-[#34D399]">HRTF STEREO</span>
             </div>
             <p className="text-xs leading-relaxed text-[#9CA3AF]">
-              Footsteps, door slams, and whispers pan in 3D around your head. Calibrate both ear
-              channels before recording.
+              Footsteps, doors, and room acoustics pan in 3D around your head. Calibrate both ear
+              channels before exploring.
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -670,207 +670,94 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 };
 
 /* ============================================================================
-   5. ENDING MODAL (ARCHIVAL POLICE REPORT EPILOGUE)
+   5. SURVEY COMPLETE MODAL (ENTRANCE EXIT WITH COLD STORAGE EXIT KEY)
 ============================================================================ */
-interface EndingModalProps {
-  endingId: EndingId;
+interface SurveyCompleteModalProps {
   notesFound: number;
-  tasksCompleted: number;
+  totalNotes: number;
   timeSeconds: number;
-  scaresEndured: number;
-  mutantDead: boolean;
+  doorsUnlocked: number;
+  onKeepExploring: () => void;
   onRestart: () => void;
-  onExitToTitle: () => void;
+  onQuitToTitle: () => void;
 }
 
-export const EndingModal: React.FC<EndingModalProps> = ({
-  endingId,
+function formatDuration(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+export const SurveyCompleteModal: React.FC<SurveyCompleteModalProps> = ({
   notesFound,
-  tasksCompleted,
+  totalNotes,
   timeSeconds,
-  scaresEndured,
-  mutantDead,
+  doorsUnlocked,
+  onKeepExploring,
   onRestart,
-  onExitToTitle,
+  onQuitToTitle,
 }) => {
-  const mins = Math.floor(timeSeconds / 60);
-  const secs = String(timeSeconds % 60).padStart(2, '0');
-  const ending = ENDINGS[endingId];
-  const isWitness = endingId === 'witness';
-
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#050608]/95 p-3 sm:p-6 text-[#E8E6E1]">
-      <div className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto vhs-scroll border border-[#2C3540] bg-[#090B0E] p-5 sm:p-8 space-y-5 sm:space-y-6">
-        <div className="font-mono-osd text-xs tracking-widest text-[#F59E0B]">
-          {ending.code} // {ending.label.toUpperCase()}
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#050608]/92 p-3 sm:p-4 text-[#E8E6E1]">
+      <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto vhs-scroll border border-[#2C3540] bg-[#090B0E] p-6 space-y-5">
+        <div className="border-b border-[#1E242B] pb-3 space-y-1">
+          <div className="font-mono-osd text-xs tracking-widest text-[#10B981]">
+            S-BETA // TAPE SURVEY COMPLETE
+          </div>
+          <h2 className="font-display text-3xl font-semibold text-white">
+            Floor Plan 1X Cleared
+          </h2>
+          <p className="text-xs leading-relaxed text-[#9CA3AF]">
+            You unlocked every wing of St. Luke’s Hospital from Reception through Cold Storage and
+            returned safely to the Main Entrance.
+          </p>
         </div>
-        <h2 className="font-display text-3xl font-semibold text-white sm:text-4xl md:text-5xl">
-          {ending.title}
-        </h2>
-        <p className="text-sm leading-relaxed text-[#D1D5DB]">
-          {ending.epilogue}
-        </p>
 
-        {isWitness && (
-          <div className="border border-[#2C3540] bg-[#0E1217] p-4 sm:p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E242B] pb-2.5 font-mono-osd text-[11px] tracking-wider text-[#9CA3AF]">
-              <span>STATE BUREAU ARCHIVAL DOSSIER · CASE #BL-1986-0803</span>
-              <span className="text-[#10B981]">BETAMAX MASTER EVIDENCE VERIFIED</span>
-            </div>
-
-            <div className="space-y-2 text-xs leading-relaxed text-[#D1D5DB]">
-              <p>
-                <span className="font-mono-osd text-[#F59E0B]">OFFICIAL INQUIRY &amp; RAID:</span>{' '}
-                Officer Matthew Riverston surrendered the Sony Betamovie cassette recording of the
-                Incident 408 master projection at 06:14 hrs. A joint state task force raided
-                Blacklake Sanatorium at dawn, seizing Dr. E. Mercer’s sealed chemical compound
-                ledgers from 1981–1985 and indicting surviving administrative directors for unlawful
-                human experimentation.
-              </p>
-              <p>
-                <span className="font-mono-osd text-[#F59E0B]">SPECIMEN #408 DISPOSITION:</span>{' '}
-                {mutantDead
-                  ? 'Forensic teams recovered the deceased body of Subject #408 from the flooded south storm culvert—confirming lethal .38 Special wounds, severe chemical necrosis, and years of forced compound injections.'
-                  : 'Containment sweeps sealed the flooded storm culvert pending deep-tunnel clearance.'}
-              </p>
-            </div>
-
-            <div className="border-t border-[#1E242B] pt-3 space-y-2">
-              <div className="font-mono-osd text-[11px] tracking-wider text-[#9CA3AF]">
-                ORIGINAL INVESTIGATION TEAM — FINAL FATE ROSTER (JULY 13, 1986)
-              </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 font-mono-osd text-[11px]">
-                <div className="border border-[#232A33] bg-[#090B0E] p-2.5">
-                  <div className="text-white font-semibold">MARK FROST · TEAM LEADER</div>
-                  <div className="mt-0.5 text-[#9CA3AF]">
-                    Deceased — ambushed by Subject #408 during final regroup sweep.
-                  </div>
-                </div>
-                <div className="border border-[#232A33] bg-[#090B0E] p-2.5">
-                  <div className="text-white font-semibold">JANE AURELIA · INVESTIGATOR</div>
-                  <div className="mt-0.5 text-[#9CA3AF]">
-                    Deceased — last traced fleeing Sub-Basement after finding Mark.
-                  </div>
-                </div>
-                <div className="border border-[#232A33] bg-[#090B0E] p-2.5">
-                  <div className="text-white font-semibold">CHARLES BARON · INVESTIGATOR</div>
-                  <div className="mt-0.5 text-[#9CA3AF]">
-                    Deceased — cut off with Luke in North Sector; radio &amp; camcorder dropped.
-                  </div>
-                </div>
-                <div className="border border-[#232A33] bg-[#090B0E] p-2.5">
-                  <div className="text-white font-semibold">LUKE THOMAS · INVESTIGATOR</div>
-                  <div className="mt-0.5 text-[#9CA3AF]">
-                    Deceased — vanished alongside Charles in Detention / Sub-Basement sector.
-                  </div>
-                </div>
-              </div>
+        <div className="grid grid-cols-3 gap-2 font-mono-osd text-center">
+          <div className="border border-[#232A33] bg-[#0E1217] p-3">
+            <div className="text-[10px] text-[#9CA3AF]">TAPE TIME</div>
+            <div className="mt-1 text-base font-semibold text-white tabular-nums">
+              {formatDuration(timeSeconds)}
             </div>
           </div>
-        )}
-
-        <div className="grid grid-cols-2 gap-4 border-y border-[#1E242B] py-4 font-mono-osd sm:grid-cols-5">
-          <div>
-            <div className="text-[11px] text-[#9CA3AF]">Specimen #408</div>
-            <div className={`mt-1 text-lg tabular-nums ${mutantDead ? 'text-[#10B981]' : 'text-[#F59E0B]'}`}>
-              {mutantDead ? 'TERMINATED' : 'SEALED'}
+          <div className="border border-[#232A33] bg-[#0E1217] p-3">
+            <div className="text-[10px] text-[#9CA3AF]">LOGS</div>
+            <div className="mt-1 text-base font-semibold text-[#F59E0B] tabular-nums">
+              {notesFound}/{totalNotes}
             </div>
           </div>
-          <div>
-            <div className="text-[11px] text-[#9CA3AF]">Records</div>
-            <div className="mt-1 text-lg text-white tabular-nums">{notesFound} / {NOTES.length}</div>
-          </div>
-          <div>
-            <div className="text-[11px] text-[#9CA3AF]">Tasks Cleared</div>
-            <div className="mt-1 text-lg text-white tabular-nums">{tasksCompleted}</div>
-          </div>
-          <div>
-            <div className="text-[11px] text-[#9CA3AF]">Betamax Time</div>
-            <div className="mt-1 text-lg text-white tabular-nums">
-              {mins}:{secs}
+          <div className="border border-[#232A33] bg-[#0E1217] p-3">
+            <div className="text-[10px] text-[#9CA3AF]">DOORS</div>
+            <div className="mt-1 text-base font-semibold text-[#10B981] tabular-nums">
+              {doorsUnlocked}
             </div>
-          </div>
-          <div>
-            <div className="text-[11px] text-[#9CA3AF]">Encounters</div>
-            <div className="mt-1 text-lg text-white tabular-nums">{scaresEndured}</div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col gap-2.5">
           <button
             type="button"
-            onClick={onRestart}
-            className="inline-flex items-center gap-2 border border-[#E53935] bg-[#E53935] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#DC2626]"
+            onClick={onKeepExploring}
+            className="border border-[#F59E0B] bg-[#F59E0B] px-4 py-2.5 font-mono-osd text-xs font-semibold text-black hover:bg-[#FBBF24]"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Record Again
+            Continue Exploring First Floor
           </button>
           <button
             type="button"
-            onClick={onExitToTitle}
-            className="border border-[#2C3540] bg-[#14181F] px-5 py-2.5 text-xs font-mono-osd text-[#E8E6E1] hover:border-[#F59E0B]"
+            onClick={onRestart}
+            className="border border-[#2C3540] bg-[#14181F] px-4 py-2.5 font-mono-osd text-xs text-white hover:border-[#F59E0B]"
           >
-            Return to Title
+            Record New Tape
+          </button>
+          <button
+            type="button"
+            onClick={onQuitToTitle}
+            className="border border-[#1E242B] px-4 py-2 font-mono-osd text-xs text-[#9CA3AF] hover:border-[#2C3540] hover:text-white"
+          >
+            Exit to Title Screen
           </button>
         </div>
       </div>
     </div>
   );
 };
-
-/* ============================================================================
-   6. DEATH / SIGNAL LOST MODAL
-============================================================================ */
-interface DeathModalProps {
-  reason: string;
-  fromOverloadTimeout: boolean;
-  fromMutantKill?: boolean;
-  onRetry: () => void;
-  onExitToTitle: () => void;
-}
-
-export const DeathModal: React.FC<DeathModalProps> = ({
-  reason,
-  fromOverloadTimeout,
-  fromMutantKill = false,
-  onRetry,
-  onExitToTitle,
-}) => (
-  <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#050608]/95 p-3 sm:p-6 text-[#E8E6E1]">
-    <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto vhs-scroll border border-[#E53935]/55 bg-[#090B0E] p-5 sm:p-8 space-y-5 sm:space-y-6">
-      <div className="font-mono-osd text-xs tracking-widest text-[#E53935]">
-        {fromMutantKill
-          ? 'SUBJECT #408 // RUN TERMINATED — FULL RESET'
-          : fromOverloadTimeout
-            ? 'CASSETTE JAM // BREACH FAILURE'
-            : 'TAPE SEVERED // SUBJECT CAUGHT'}
-      </div>
-      <h2 className="font-display text-3xl sm:text-4xl font-semibold text-white">Signal Terminated</h2>
-      <p className="text-sm leading-relaxed text-[#D1D5DB]">{reason}</p>
-
-      <div className="border-y border-[#1E242B] py-3 font-mono-osd text-xs text-[#9CA3AF]">
-        {fromMutantKill
-          ? 'Tip: Listen for Subject #408’s escalating breathing and wet scrapes. When it crouches and shrieks, sidestep or sprint perpendicular out of its lunge lane, burn it with light [F/Q], mask scent [C], or fire your .38 [G].'
-          : 'Tip: Aim your Sony Betamovie directly at the jammed North Projection Screen to record Incident 408, keep your .38 loaded [X] to drive Subject #408 back in CCTV & finish it in the Storm Sewer, and use deodorant [C] or lit rooms to evade it in the dark.'}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={onRetry}
-          className="inline-flex items-center gap-2 border border-[#E53935] bg-[#E53935] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#DC2626]"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          {fromMutantKill ? 'Restart Run (Reception)' : 'Retry Checkpoint'}
-        </button>
-        <button
-          type="button"
-          onClick={onExitToTitle}
-          className="border border-[#2C3540] bg-[#14181F] px-5 py-2.5 text-xs font-mono-osd text-[#E8E6E1] hover:border-[#F59E0B]"
-        >
-          Return to Title
-        </button>
-      </div>
-    </div>
-  </div>
-);

@@ -282,20 +282,14 @@ export class BinauralAudioEngine {
     if (!this.ctx || !this.droneGain || !this.windGain || !this.hissGain) return;
     const t = this.ctx.currentTime;
 
-    const targetDrone = 0.015 + tension * 0.16;
+    const basementBoost = zone === 'basement' ? 0.012 : zone === 'prison' ? 0.004 : 0;
+    const targetDrone = 0.012 + tension * 0.03 + basementBoost;
     this.droneGain.gain.setTargetAtTime(targetDrone, t, 0.25);
 
-    const zoneWind =
-      zone === 'basement' || zone === 'sewer'
-        ? 0.09
-        : zone === 'vault'
-          ? 0.055
-          : zone === 'cells'
-            ? 0.036
-            : 0.032;
+    const zoneWind = zone === 'basement' ? 0.048 : zone === 'prison' ? 0.028 : 0.022;
     this.windGain.gain.setTargetAtTime(zoneWind, t, 0.4);
 
-    const targetHiss = 0.028 + (nightVisionOn ? 0.022 : 0) + tension * 0.03;
+    const targetHiss = 0.022 + (nightVisionOn ? 0.018 : 0);
     this.hissGain.gain.setTargetAtTime(targetHiss, t, 0.15);
   }
 
